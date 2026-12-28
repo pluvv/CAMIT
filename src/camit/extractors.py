@@ -113,7 +113,7 @@ def extract_text(path: Path) -> str:
                     break
         finally:
             workbook.close()
-        return "\\n".join(parts)[:MAX_EXTRACTED_CHARACTERS]
+        return "\n".join(parts)[:MAX_EXTRACTED_CHARACTERS]
 
     if suffix == ".docx":
         try:
