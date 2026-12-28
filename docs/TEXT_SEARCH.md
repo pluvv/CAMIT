@@ -18,7 +18,7 @@ Indexing is incremental: unchanged files already marked indexed are skipped. A c
 
 ## Built-in formats
 
-Plain text, Markdown, reStructuredText, CSV/TSV, logs, common programming languages, shell scripts, SQL, YAML, TOML, INI/config files, HTML, XML, CSS, JSON, Jupyter notebooks, and (with the `text` extra) PDF, DOCX, XLSX, and XLSM. With the `media` extra, CAMIT also indexes image metadata (format, dimensions, colour mode, and selected non-location EXIF fields) for JPEG, PNG, WebP, BMP, TIFF, and GIF files.
+Plain text, Markdown, reStructuredText, CSV/TSV, logs, common programming languages, shell scripts, SQL, YAML, TOML, INI/config files, HTML, XML, CSS, JSON, Jupyter notebooks, and (with the `text` extra) PDF, DOCX, XLSX, XLSM, and PPTX, plus exported RFC822 `.eml` messages and text attachments. With the `media` extra, CAMIT also indexes image metadata (format, dimensions, colour mode, and selected non-location EXIF fields) for JPEG, PNG, WebP, BMP, TIFF, and GIF files.
 
 Install the optional `text` extra for PDF and DOCX extraction:
 
@@ -76,5 +76,5 @@ The adapter uses local model files only and does not download model weights. CPU
 - Pause/resume and crash-safe job checkpoints are not yet implemented.
 - Removed or renamed source files can leave stale entries until index maintenance is added.
 - Backup/restore operates on the SQLite catalogue and search database; settings are stored separately in the CAMIT application-data directory.
-- PDF/DOCX and image metadata are optional; image OCR is an optional local adapter. Audio, video, email, and multilingual evaluation are not implemented. The semantic backend is a prototype and needs target-hardware benchmarking.
+- PDF/DOCX/spreadsheet/PowerPoint extraction and image metadata are optional. Local image OCR, audio transcription, and video-frame indexing are available through optional APIs/CLI commands but are not integrated into the desktop UI. EML exports are supported; live mailbox synchronisation is not implemented. The semantic backend is a prototype and needs target-hardware benchmarking.
 - Search result ranking is SQLite BM25, not a learned reranker.
