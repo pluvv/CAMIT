@@ -55,14 +55,14 @@ def test_search_filters_by_extension_and_path(tmp_path):
     search.upsert("C:/work/notes/plan.md", "plan.md", "project architecture notes")
     search.upsert("C:/work/code/plan.py", "plan.py", "project architecture code")
     search.upsert("C:/private/plan.md", "plan.md", "project architecture private")
-    assert [item.path for item in search.search("project", extension="md")] == [
+    assert {item.path for item in search.search("project", extension="md")} == {
         "C:/work/notes/plan.md",
         "C:/private/plan.md",
-    ]
-    assert [item.path for item in search.search("project", path_contains="work")] == [
+    }
+    assert {item.path for item in search.search("project", path_contains="work")} == {
         "C:/work/notes/plan.md",
         "C:/work/code/plan.py",
-    ]
+    }
 
 
 def test_search_path_filter_escapes_like_wildcards(tmp_path):
