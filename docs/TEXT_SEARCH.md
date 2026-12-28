@@ -37,6 +37,29 @@ PDF extraction uses embedded text. Scanned/image-only PDFs require OCR and are n
 - No content is sent to a remote service by this indexing/search implementation.
 - The current UI persists folder roots. Fine-grained exclusions are available through the indexing API; a dedicated exclusions UI is still planned.
 
+## Optional local semantic engine
+
+The semantic engine can be used programmatically after installing the optional dependencies and placing a compatible SentenceTransformers model in a local directory:
+
+```powershell
+pip install -e ".[semantic]"
+```
+
+```python
+from pathlib import Path
+
+from camit.embeddings import LocalSentenceTransformer, SemanticSearch
+
+database = Path("camit.sqlite3")
+provider = LocalSentenceTransformer(Path("models/your-local-model"), device="cpu")
+semantic = SemanticSearch(database, provider)
+semantic.index("C:/Documents/notes.md", "Text extracted from the document")
+for result in semantic.search("conceptually related query"):
+    print(result.path, result.score, result.chunk)
+```
+
+The adapter uses local model files only and does not download model weights. CPU is the default device; CUDA is opt-in. CAMIT's desktop UI still uses lexical search only, and this semantic path needs real-model accuracy, latency, and memory benchmarks on target hardware.
+
 ## Current limitations
 
 - The desktop UI currently uses lexical search. An optional local semantic embedding engine is now available to developers through the API; it requires a locally installed SentenceTransformers model and is not yet exposed in the desktop UI.
