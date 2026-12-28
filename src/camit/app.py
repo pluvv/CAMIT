@@ -25,7 +25,7 @@ def configure_logging(paths: AppPaths) -> None:
 def main() -> int:
     """Launch the CAMIT desktop application."""
     try:
-        from PySide6.QtCore import QThread, QUrl, Qt, Signal
+        from PySide6.QtCore import Qt, QThread, QUrl, Signal
         from PySide6.QtGui import QDesktopServices
         from PySide6.QtWidgets import (
             QApplication,
