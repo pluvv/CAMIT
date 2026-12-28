@@ -24,7 +24,9 @@ def _validate_camit_database(connection: sqlite3.Connection) -> None:
     required = {"files", "documents", "documents_fts"}
     if not required.issubset(tables):
         missing = ", ".join(sorted(required - tables))
-        raise sqlite3.DatabaseError(f"Backup is corrupt or not a complete CAMIT index; missing: {missing}")
+        raise sqlite3.DatabaseError(
+            f"Backup is corrupt or not a complete CAMIT index; missing: {missing}"
+        )
 
 
 def backup_database(database: Path, destination: Path) -> None:
