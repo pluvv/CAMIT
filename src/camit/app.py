@@ -235,6 +235,11 @@ def main() -> int:
             QMessageBox.critical(window, "Backup failed", str(exc))
 
     def restore_index() -> None:
+        if worker is not None and worker.isRunning():
+            QMessageBox.warning(
+                window, "Indexing in progress", "Stop indexing before restoring a backup."
+            )
+            return
         source, _ = QFileDialog.getOpenFileName(
             window, "Restore CAMIT index", "", "SQLite backup (*.sqlite3 *.db)"
         )
@@ -255,7 +260,7 @@ def main() -> int:
 
             restore_database(Path(source), paths.database)
             status.setText("Index restored. Run a search to verify its contents.")
-        except (OSError, ValueError, RuntimeError) as exc:
+        except (OSError, ValueError, RuntimeError, sqlite3.Error) as exc:
             QMessageBox.critical(window, "Restore failed", str(exc))
 
     def start_indexing() -> None:
