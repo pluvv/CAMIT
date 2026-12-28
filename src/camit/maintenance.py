@@ -1,0 +1,90 @@
+"""Local index maintenance, backup/restore, and result export."""
+
+from __future__ import annotations
+
+import csv
+import json
+import os
+import sqlite3
+import tempfile
+from collections.abc import Sequence
+from pathlib import Path
+
+from camit.search import SearchResult
+
+
+def backup_database(database: Path, destination: Path) -> None:
+    """Create a consistent SQLite backup, including committed WAL contents."""
+    if not database.is_file():
+        raise FileNotFoundError(database)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    if database.resolve() == destination.resolve():
+        raise ValueError("Backup destination must differ from the active database")
+    with sqlite3.connect(database) as source, sqlite3.connect(destination) as target:
+        source.backup(target)
+        result = target.execute("PRAGMA integrity_check").fetchone()
+        if not result or result[0] != "ok":
+            raise sqlite3.DatabaseError("Backup integrity check failed")
+
+
+def restore_database(backup: Path, database: Path) -> None:
+    """Validate a backup and atomically replace the destination database.
+
+    The application must be closed before restore so no live connection can keep
+    writing to the destination database.
+    """
+    if not backup.is_file():
+        raise FileNotFoundError(backup)
+    if backup.resolve() == database.resolve():
+        raise ValueError("Backup and destination must be different files")
+    database.parent.mkdir(parents=True, exist_ok=True)
+    with sqlite3.connect(backup) as source:
+        result = source.execute("PRAGMA integrity_check").fetchone()
+        if not result or result[0] != "ok":
+            raise sqlite3.DatabaseError("Backup is corrupt; restore was cancelled")
+        with tempfile.NamedTemporaryFile(
+            prefix=f".{database.name}.", suffix=".restore", dir=database.parent, delete=False
+        ) as temporary:
+            temporary_path = Path(temporary.name)
+        try:
+            with sqlite3.connect(temporary_path) as target:
+                source.backup(target)
+                result = target.execute("PRAGMA integrity_check").fetchone()
+                if not result or result[0] != "ok":
+                    raise sqlite3.DatabaseError("Restored database failed integrity check")
+            os.replace(temporary_path, database)
+        finally:
+            temporary_path.unlink(missing_ok=True)
+
+
+def export_search_results(
+    results: Sequence[SearchResult],
+    destination: Path,
+    *,
+    format: str | None = None,
+) -> None:
+    """Export search results to CSV or JSON based on explicit format or suffix."""
+    selected_format = (format or destination.suffix.lstrip(".")).lower()
+    if selected_format not in {"csv", "json"}:
+        raise ValueError("Export format must be csv or json")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    rows = [
+        {
+            "path": result.path,
+            "title": result.title,
+            "snippet": result.snippet,
+            "score": result.score,
+        }
+        for result in results
+    ]
+    if selected_format == "json":
+        destination.write_text(
+            json.dumps(rows, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
+        return
+    with destination.open("w", newline="", encoding="utf-8-sig") as handle:
+        writer = csv.DictWriter(
+            handle, fieldnames=["path", "title", "snippet", "score"]
+        )
+        writer.writeheader()
+        writer.writerows(rows)
