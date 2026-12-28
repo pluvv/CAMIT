@@ -44,6 +44,11 @@ ocr = [
 audio = [
   "faster-whisper>=1.0,<2",
 ]
+video = [
+  "Pillow>=10.3,<13",
+  "opencv-python-headless>=4.9,<5",
+  "sentence-transformers>=3.0,<6",
+]
 
 [project.scripts]
 camit = "camit.app:main"
