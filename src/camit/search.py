@@ -103,8 +103,8 @@ class SearchIndex:
             clauses.append("lower(path) LIKE ?")
             parameters.append(f"%{normalized_extension}")
         if path_contains:
-            escaped = path_contains.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-            clauses.append("lower(path) LIKE lower(?) ESCAPE '\\\\'")
+            escaped = path_contains.replace("!", "!!").replace("%", "!%").replace("_", "!_")
+            clauses.append("lower(path) LIKE lower(?) ESCAPE '!'")
             parameters.append(f"%{escaped}%")
         parameters.append(limit)
         with self._connect() as connection:
