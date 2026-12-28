@@ -88,8 +88,11 @@ class TextIndexer:
                         self.semantic_search.store.remove(path)
                     self.catalogue.mark_error(path, str(exc))
                     skipped += 1
-                except (OSError, RuntimeError, UnicodeError) as exc:
+                except Exception as exc:
                     logger.exception("Failed to index %s", path)
+                    self.search.remove(path)
+                    if self.semantic_search is not None:
+                        self.semantic_search.store.remove(path)
                     self.catalogue.mark_error(path, str(exc))
                     errors += 1
         return IndexReport(discovered, indexed, skipped, errors)
