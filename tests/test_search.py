@@ -48,3 +48,33 @@ def test_upsert_replaces_old_content_and_remove_deletes_it(tmp_path):
     search.remove("one.txt")
     assert search.search("new") == []
     assert search.count() == 0
+
+
+def test_search_filters_by_extension_and_path(tmp_path):
+    search = SearchIndex(tmp_path / "db.sqlite3")
+    search.upsert("C:/work/notes/plan.md", "plan.md", "project architecture notes")
+    search.upsert("C:/work/code/plan.py", "plan.py", "project architecture code")
+    search.upsert("C:/private/plan.md", "plan.md", "project architecture private")
+    assert [item.path for item in search.search("project", extension="md")] == [
+        "C:/work/notes/plan.md",
+        "C:/private/plan.md",
+    ]
+    assert [item.path for item in search.search("project", path_contains="work")] == [
+        "C:/work/notes/plan.md",
+        "C:/work/code/plan.py",
+    ]
+
+
+def test_search_path_filter_escapes_like_wildcards(tmp_path):
+    search = SearchIndex(tmp_path / "db.sqlite3")
+    search.upsert("C:/work_1/notes.txt", "notes.txt", "unique phrase")
+    search.upsert("C:/workX1/notes.txt", "notes.txt", "unique phrase")
+    assert [item.path for item in search.search("unique", path_contains="work_1")] == [
+        "C:/work_1/notes.txt"
+    ]
+
+
+def test_search_rejects_invalid_extension_filter(tmp_path):
+    search = SearchIndex(tmp_path / "db.sqlite3")
+    with pytest.raises(ValueError, match="extension"):
+        search.search("alpha", extension="../txt")
