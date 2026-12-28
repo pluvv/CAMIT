@@ -55,4 +55,4 @@ pip install -e ".[dev,text]"
 pytest
 ```
 
-See [the text indexing guide](docs/TEXT_SEARCH.md), [the architecture](docs/ARCHITECTURE.md), [the roadmap](docs/ROADMAP.md), and [the development guide](CONTRIBUTING.md).
+See the [CLI guide](docs/CLI.md), [the text indexing guide](docs/TEXT_SEARCH.md), [the architecture](docs/ARCHITECTURE.md), [the roadmap](docs/ROADMAP.md), and [the development guide](CONTRIBUTING.md).
