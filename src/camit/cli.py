@@ -55,6 +55,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     duplicates.add_argument("--database")
 
+    watch = subparsers.add_parser("watch", help="Watch folders and incrementally re-index changes")
+    watch.add_argument("folders", nargs="+", type=Path)
+    watch.add_argument("--database")
+    watch.add_argument("--interval", type=float, default=10.0)
+    watch.add_argument("--exclude", action="append", default=[], type=Path)
+
     return parser
 
 
@@ -120,6 +126,44 @@ def main(argv: Sequence[str] | None = None) -> int:
             for path in group.paths:
                 print(f"  {path}")
         print(f"{len(groups)} duplicate group(s)")
+        return 0
+
+    if args.command == "watch":
+        if args.interval < 1:
+            print("--interval must be at least 1 second", file=sys.stderr)
+            return 2
+        from camit.watcher import PollingFileWatcher
+
+        indexer = TextIndexer(database)
+        for folder in args.folders:
+            report = indexer.index_roots([folder], excluded_paths=args.exclude)
+            print(
+                f"Initial scan {folder}: {report.indexed} indexed, "
+                f"{report.skipped} skipped, {report.errors} errors"
+            )
+
+        def reindex_changed(path: Path) -> None:
+            for folder in args.folders:
+                try:
+                    path.relative_to(folder.resolve())
+                except ValueError:
+                    continue
+                report = indexer.index_roots([folder], excluded_paths=args.exclude)
+                print(f"Change detected: {path} · {report.indexed} updated")
+                break
+
+        watcher = PollingFileWatcher(
+            args.folders, reindex_changed, interval_seconds=args.interval
+        )
+        watcher.start()
+        print("Watching folders. Press Ctrl+C to stop.")
+        try:
+            while True:
+                import time
+                time.sleep(1)
+        except KeyboardInterrupt:
+            watcher.stop()
+            print("Watcher stopped.")
         return 0
 
     return 2
