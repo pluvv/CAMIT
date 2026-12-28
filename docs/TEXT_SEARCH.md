@@ -18,15 +18,15 @@ Indexing is incremental: unchanged files already marked indexed are skipped. A c
 
 ## Built-in formats
 
-Plain text, Markdown, reStructuredText, CSV/TSV, logs, common programming languages, shell scripts, SQL, YAML, TOML, INI/config files, HTML, XML, CSS, JSON, Jupyter notebooks, and (with the `text` extra) PDF, DOCX, XLSX, and XLSM.
+Plain text, Markdown, reStructuredText, CSV/TSV, logs, common programming languages, shell scripts, SQL, YAML, TOML, INI/config files, HTML, XML, CSS, JSON, Jupyter notebooks, and (with the `text` extra) PDF, DOCX, XLSX, and XLSM. With the `media` extra, CAMIT also indexes image metadata (format, dimensions, colour mode, and selected non-location EXIF fields) for JPEG, PNG, WebP, BMP, TIFF, and GIF files.
 
 Install the optional `text` extra for PDF and DOCX extraction:
 
 ```powershell
-pip install -e ".[text]"
+pip install -e ".[text,media]"
 ```
 
-PDF extraction uses embedded text. Scanned/image-only PDFs require OCR and are not yet supported. Password-protected or malformed files may fail extraction and are reported in the catalogue.
+PDF extraction uses embedded text. Scanned/image-only PDFs are not yet OCR-processed. Image OCR is available for supported image files with the `ocr` extra and a separately installed Tesseract executable. Password-protected or malformed files may fail extraction and are reported in the catalogue.
 
 ## Storage and privacy
 
@@ -36,6 +36,16 @@ PDF extraction uses embedded text. Scanned/image-only PDFs require OCR and are n
 - Do not index sensitive folders unless you intend to store their extracted contents locally.
 - No content is sent to a remote service by this indexing/search implementation.
 - The current UI persists folder roots. Fine-grained exclusions are available through the indexing API; a dedicated exclusions UI is still planned.
+
+## Optional offline image OCR
+
+Install the Python wrapper and Pillow:
+
+```powershell
+pip install -e ".[ocr]"
+```
+
+Install the Tesseract OCR engine separately for Windows and ensure `tesseract.exe` is on PATH. CAMIT will attempt local OCR for image files during indexing; if the Python OCR dependencies or executable are unavailable, image metadata remains searchable but OCR text is omitted. No remote OCR service is used.
 
 ## Optional local semantic engine
 
@@ -66,5 +76,5 @@ The adapter uses local model files only and does not download model weights. CPU
 - Pause/resume and crash-safe job checkpoints are not yet implemented.
 - Removed or renamed source files can leave stale entries until index maintenance is added.
 - Backup/restore operates on the SQLite catalogue and search database; settings are stored separately in the CAMIT application-data directory.
-- PDF/DOCX are optional; OCR, images, audio, video, email, and multilingual evaluation are not implemented. The semantic backend is a prototype and needs target-hardware benchmarking.
+- PDF/DOCX and image metadata are optional; image OCR is an optional local adapter. Audio, video, email, and multilingual evaluation are not implemented. The semantic backend is a prototype and needs target-hardware benchmarking.
 - Search result ranking is SQLite BM25, not a learned reranker.
