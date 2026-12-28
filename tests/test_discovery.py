@@ -36,3 +36,15 @@ def test_non_directory_root_is_rejected(tmp_path):
     file_path.write_text("x", encoding="utf-8")
     with pytest.raises(NotADirectoryError):
         list(discover_files(file_path))
+
+def test_generated_and_dependency_directories_are_skipped(tmp_path):
+    (tmp_path / "notes.txt").write_text("keep", encoding="utf-8")
+    generated = tmp_path / "node_modules"
+    generated.mkdir()
+    (generated / "package.js").write_text("do not index", encoding="utf-8")
+    cache = tmp_path / "__pycache__"
+    cache.mkdir()
+    (cache / "module.pyc").write_bytes(b"compiled")
+
+    found = list(discover_files(tmp_path))
+    assert [item.path.name for item in found] == ["notes.txt"]
