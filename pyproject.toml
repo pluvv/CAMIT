@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "camit"
+version = "0.1.0"
+description = "Local-first multimodal semantic file discovery for Windows"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "CAMIT Contributors" }]
+dependencies = [
+  "PySide6>=6.7,<7",
+  "platformdirs>=4.2,<5",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0,<9",
+  "pytest-cov>=5.0,<7",
+  "ruff>=0.5,<1",
+  "mypy>=1.10,<2",
+]
+text = [
+  "pypdf>=4.2,<7",
+  "python-docx>=1.1,<2",
+  "openpyxl>=3.1,<4",
+]
+semantic = [
+  "sentence-transformers>=3.0,<6",
+  "numpy>=1.26,<3",
+]
+media = [
+  "Pillow>=10.3,<13",
+]
+
+[project.scripts]
+camit = "camit.app:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
