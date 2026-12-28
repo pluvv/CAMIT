@@ -76,7 +76,9 @@ def build_parser() -> argparse.ArgumentParser:
     image.add_argument("--database")
     image.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
 
-    video = subparsers.add_parser("index-video", help="Sample and index video frames with local CLIP")
+    video = subparsers.add_parser(
+        "index-video", help="Sample and index video frames with local CLIP"
+    )
     video.add_argument("video", type=Path)
     video.add_argument("--model", required=True, type=Path)
     video.add_argument("--database")
