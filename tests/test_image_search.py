@@ -1,5 +1,3 @@
-from PIL import Image
-
 from camit.image_search import LocalCLIPSearch
 
 
@@ -15,10 +13,11 @@ class FakeClipModel:
 
 
 def test_local_clip_search_indexes_image_and_retrieves_by_text(tmp_path):
+    image_module = __import__("pytest").importorskip("PIL.Image")
     model_dir = tmp_path / "model"
     model_dir.mkdir()
     image_path = tmp_path / "cat.png"
-    Image.new("RGB", (16, 16), color="white").save(image_path)
+    image_module.new("RGB", (16, 16), color="white").save(image_path)
     search = LocalCLIPSearch(tmp_path / "index.sqlite3", model_dir)
     search._model = FakeClipModel()
 
