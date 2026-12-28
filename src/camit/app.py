@@ -111,8 +111,10 @@ def main() -> int:
     query_input = QLineEdit()
     query_input.setPlaceholderText("Search the contents of your indexed files…")
     search_button = QPushButton("Search")
+    export_button = QPushButton("Export results")
     search_row.addWidget(query_input, 1)
     search_row.addWidget(search_button)
+    search_row.addWidget(export_button)
     layout.addLayout(search_row)
 
     results = QListWidget()
@@ -123,6 +125,7 @@ def main() -> int:
     window.setCentralWidget(central)
 
     worker: IndexWorker | None = None
+    last_results = []
 
     def persist_roots() -> None:
         settings.indexed_roots = [
@@ -154,6 +157,7 @@ def main() -> int:
             persist_roots()
 
     def show_search_results() -> None:
+        nonlocal last_results
         query = query_input.text().strip()
         if not query:
             status.setText("Enter a search query.")
@@ -166,6 +170,7 @@ def main() -> int:
             logger.exception("Search failed")
             QMessageBox.critical(window, "Search failed", str(exc))
             return
+        last_results = matches
         results.clear()
         for match in matches:
             item = QListWidgetItem(f"{match.title}\n{match.snippet}\n{match.path}")
@@ -177,6 +182,65 @@ def main() -> int:
         file_path = item.data(Qt.ItemDataRole.UserRole)
         if file_path:
             QDesktopServices.openUrl(QUrl.fromLocalFile(str(file_path)))
+
+    def export_results() -> None:
+        if not last_results:
+            status.setText("Run a search before exporting results.")
+            return
+        destination, selected_filter = QFileDialog.getSaveFileName(
+            window,
+            "Export search results",
+            "camit-search-results.csv",
+            "CSV files (*.csv);;JSON files (*.json)",
+        )
+        if not destination:
+            return
+        try:
+            from camit.maintenance import export_search_results
+
+            file_format = "json" if selected_filter.startswith("JSON") else "csv"
+            export_search_results(last_results, Path(destination), format=file_format)
+            status.setText(f"Exported {len(last_results)} result(s).")
+        except (OSError, ValueError) as exc:
+            QMessageBox.critical(window, "Export failed", str(exc))
+
+    def backup_index() -> None:
+        destination, _ = QFileDialog.getSaveFileName(
+            window, "Back up CAMIT index", "camit-backup.sqlite3", "SQLite backup (*.sqlite3)"
+        )
+        if not destination:
+            return
+        try:
+            from camit.maintenance import backup_database
+
+            backup_database(paths.database, Path(destination))
+            status.setText("Index backup completed.")
+        except (OSError, ValueError, RuntimeError) as exc:
+            QMessageBox.critical(window, "Backup failed", str(exc))
+
+    def restore_index() -> None:
+        source, _ = QFileDialog.getOpenFileName(
+            window, "Restore CAMIT index", "", "SQLite backup (*.sqlite3 *.db)"
+        )
+        if not source:
+            return
+        answer = QMessageBox.question(
+            window,
+            "Replace local index?",
+            "This replaces CAMIT's current local index and settings database. "
+            "The application should not be indexing during restore. Continue?",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No,
+        )
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+        try:
+            from camit.maintenance import restore_database
+
+            restore_database(Path(source), paths.database)
+            status.setText("Index restored. Run a search to verify its contents.")
+        except (OSError, ValueError, RuntimeError) as exc:
+            QMessageBox.critical(window, "Restore failed", str(exc))
 
     def start_indexing() -> None:
         nonlocal worker
@@ -210,8 +274,15 @@ def main() -> int:
     remove_root_button.clicked.connect(remove_root)
     index_button.clicked.connect(start_indexing)
     search_button.clicked.connect(show_search_results)
+    export_button.clicked.connect(export_results)
     query_input.returnPressed.connect(show_search_results)
     results.itemDoubleClicked.connect(open_result)
+
+    index_menu = window.menuBar().addMenu("Index")
+    backup_action = index_menu.addAction("Back up index…")
+    restore_action = index_menu.addAction("Restore index…")
+    backup_action.triggered.connect(backup_index)
+    restore_action.triggered.connect(restore_index)
 
     window.show()
     return app.exec()
