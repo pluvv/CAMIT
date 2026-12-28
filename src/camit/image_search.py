@@ -60,7 +60,7 @@ class LocalCLIPSearch:
         self.store.upsert_document(
             str(path.resolve()),
             [f"Image: {path.name}"],
-            [vector.tolist()],
+            [vector.tolist() if hasattr(vector, "tolist") else list(vector)],
         )
 
     def search(self, query: str, *, limit: int = 20) -> list[SemanticResult]:
