@@ -21,7 +21,7 @@ TEXT_EXTENSIONS = {
     ".swift", ".scala", ".sh", ".ps1", ".bat", ".cmd", ".sql",
     ".yaml", ".yml", ".toml", ".ini", ".cfg", ".conf", ".xml",
     ".html", ".htm", ".css", ".scss", ".less", ".json", ".ipynb",
-    ".dockerfile", ".gitignore", ".env.example", ".eml",
+    ".dockerfile", ".gitignore", ".env.example",
 }
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff", ".gif"}
 
