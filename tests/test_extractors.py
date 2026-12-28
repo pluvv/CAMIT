@@ -54,3 +54,14 @@ def test_extracts_xlsx_workbook_when_optional_dependency_is_installed(tmp_path):
     assert "Project" in result
     assert "Semantic search" in result
     assert "Planned" in result
+
+def test_extracts_image_metadata_when_pillow_is_installed(tmp_path):
+    from PIL import Image
+
+    path = tmp_path / "sample.png"
+    Image.new("RGB", (32, 24), color="white").save(path)
+
+    result = extract_text(path)
+    assert "sample.png" in result
+    assert "Dimensions: 32 x 24" in result
+    assert "Format: PNG" in result
