@@ -76,7 +76,14 @@ class SearchIndex:
             connection.execute("DELETE FROM documents_fts WHERE path = ?", (path,))
             connection.execute("DELETE FROM documents WHERE path = ?", (path,))
 
-    def search(self, query: str, *, limit: int = 50) -> list[SearchResult]:
+    def search(
+        self,
+        query: str,
+        *,
+        limit: int = 50,
+        extension: str | None = None,
+        path_contains: str | None = None,
+    ) -> list[SearchResult]:
         """Search all query terms; user input is tokenized, never treated as SQL."""
         if not 1 <= limit <= 500:
             raise ValueError("limit must be between 1 and 500")
@@ -85,18 +92,33 @@ class SearchIndex:
             return []
         # Quoting each token prevents user-provided FTS operators from changing the query.
         match_query = " AND ".join('"' + token.replace('"', '""') + '"' for token in tokens)
+        clauses = ["documents_fts MATCH ?"]
+        parameters: list[object] = [match_query]
+        if extension:
+            normalized_extension = extension.lower()
+            if not normalized_extension.startswith("."):
+                normalized_extension = f".{normalized_extension}"
+            if not re.fullmatch(r"\.[a-z0-9]{1,12}", normalized_extension):
+                raise ValueError("extension must be a simple file extension")
+            clauses.append("lower(path) LIKE ?")
+            parameters.append(f"%{normalized_extension}")
+        if path_contains:
+            escaped = path_contains.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+            clauses.append("lower(path) LIKE lower(?) ESCAPE '\\\\'")
+            parameters.append(f"%{escaped}%")
+        parameters.append(limit)
         with self._connect() as connection:
             rows = connection.execute(
-                """
+                f"""
                 SELECT path, title,
                        snippet(documents_fts, 2, '[', ']', ' … ', 18) AS excerpt,
                        bm25(documents_fts) AS rank
                 FROM documents_fts
-                WHERE documents_fts MATCH ?
+                WHERE {" AND ".join(clauses)}
                 ORDER BY rank
                 LIMIT ?
                 """,
-                (match_query, limit),
+                parameters,
             ).fetchall()
         return [
             SearchResult(
