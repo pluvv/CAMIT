@@ -30,3 +30,15 @@ camit-cli restore ".\camit-backup.sqlite3"
 Use `--database "C:\path\to\camit.sqlite3"` on any command to select a non-default index. The default index lives in the current Windows user's application-data directory.
 
 The CLI and desktop app use the same indexing and search services. The CLI does not start the desktop UI and is useful for scripting and automated tests.
+
+Watch a folder for new or modified files (polling; stop with Ctrl+C):
+
+```powershell
+camit-cli watch "$HOME\Documents" --interval 10
+```
+
+Search can be narrowed by file extension or a path fragment:
+
+```powershell
+camit-cli search "architecture" --extension md --path-contains Projects
+```
