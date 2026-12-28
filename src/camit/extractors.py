@@ -115,9 +115,11 @@ def extract_text(path: Path) -> str:
 
     if suffix in IMAGE_EXTENSIONS:
         try:
-            from PIL import Image, ExifTags
+            from PIL import ExifTags, Image
         except ImportError as exc:
-            raise RuntimeError('Image metadata support requires: pip install -e ".[media]"') from exc
+            raise RuntimeError(
+                'Image metadata support requires: pip install -e ".[media]"'
+            ) from exc
         with Image.open(path) as image:
             width, height = image.size
             metadata = [
