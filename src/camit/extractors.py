@@ -21,6 +21,8 @@ TEXT_EXTENSIONS = {
     ".html", ".htm", ".css", ".scss", ".less", ".json", ".ipynb",
     ".dockerfile", ".gitignore", ".env.example",
 }
+IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff", ".gif"}
+
 MAX_EXTRACTED_CHARACTERS = 2_000_000
 
 
@@ -79,6 +81,27 @@ def extract_text(path: Path) -> str:
             except (json.JSONDecodeError, AttributeError, TypeError):
                 return text
         return text
+
+    if suffix in IMAGE_EXTENSIONS:
+        try:
+            from PIL import Image, ExifTags
+        except ImportError as exc:
+            raise RuntimeError('Image metadata support requires: pip install -e ".[media]"') from exc
+        with Image.open(path) as image:
+            width, height = image.size
+            metadata = [
+                f"Image file: {path.name}",
+                f"Format: {image.format or 'unknown'}",
+                f"Dimensions: {width} x {height}",
+                f"Colour mode: {image.mode}",
+            ]
+            exif = image.getexif()
+            safe_tags = {"DateTime", "Make", "Model", "Software", "ImageDescription"}
+            for tag_id, value in exif.items():
+                tag = ExifTags.TAGS.get(tag_id, str(tag_id))
+                if tag in safe_tags and isinstance(value, (str, int, float)):
+                    metadata.append(f"{tag}: {value}")
+            return "\n".join(metadata)
 
     if suffix == ".pdf":
         try:
