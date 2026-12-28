@@ -8,9 +8,9 @@ CAMIT is an independent, local-first Windows desktop application for semantic di
 
 ## Project status
 
-**Early alpha — local text indexing and full-text search are implemented.** The Windows desktop shell can add folders, index supported local text files, and search their contents. Semantic and multimodal capabilities remain planned and are not yet available.
+**Early alpha — local text indexing and full-text search are implemented.** The Windows desktop shell can add folders, index supported local text files, and search their contents. An optional local semantic-vector engine is available as a developer API, but it is not yet wired into desktop search. Image, OCR, audio, video, and email search remain planned.
 
-Implemented text formats include common plain-text, Markdown, HTML/XML, JSON, notebook, and source-code files. PDF and DOCX extraction are optional through the `text` extra. Unsupported formats are recorded as extraction errors rather than silently indexed.
+Implemented text formats include common plain-text, Markdown, HTML/XML, JSON, notebook, and source-code files. PDF, DOCX, XLSX, and XLSM extraction are optional through the `text` extra. Unsupported formats are recorded as extraction errors rather than silently indexed.
 
 ## Design goals
 
