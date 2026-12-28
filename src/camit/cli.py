@@ -61,6 +61,15 @@ def build_parser() -> argparse.ArgumentParser:
     watch.add_argument("--interval", type=float, default=10.0)
     watch.add_argument("--exclude", action="append", default=[], type=Path)
 
+    transcribe = subparsers.add_parser(
+        "transcribe", help="Transcribe one local audio file with a local Whisper model"
+    )
+    transcribe.add_argument("audio", type=Path)
+    transcribe.add_argument("--model", required=True, type=Path)
+    transcribe.add_argument("--database")
+    transcribe.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
+    transcribe.add_argument("--language")
+
     return parser
 
 
@@ -126,6 +135,28 @@ def main(argv: Sequence[str] | None = None) -> int:
             for path in group.paths:
                 print(f"  {path}")
         print(f"{len(groups)} duplicate group(s)")
+        return 0
+
+    if args.command == "transcribe":
+        import hashlib
+
+        from camit.audio import LocalAudioTranscriber
+
+        transcriber = LocalAudioTranscriber(
+            args.model, device=args.device, language=args.language
+        )
+        transcript = transcriber.transcribe_text(args.audio)
+        if not transcript.strip():
+            print("No speech detected.")
+            return 0
+        resolved = args.audio.expanduser().resolve(strict=True)
+        stat = resolved.stat()
+        Catalogue(database).upsert_discovered(str(resolved), stat.st_size, stat.st_mtime_ns)
+        SearchIndex(database).upsert(str(resolved), resolved.name, transcript)
+        Catalogue(database).mark_indexed(
+            str(resolved), hashlib.sha256(transcript.encode("utf-8")).hexdigest()
+        )
+        print(f"Transcript indexed: {resolved}")
         return 0
 
     if args.command == "watch":
