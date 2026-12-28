@@ -14,6 +14,19 @@ from pathlib import Path
 from camit.search import SearchResult
 
 
+def _validate_camit_database(connection: sqlite3.Connection) -> None:
+    tables = {
+        row[0]
+        for row in connection.execute(
+            "SELECT name FROM sqlite_master WHERE type IN ('table', 'view')"
+        )
+    }
+    required = {"files", "documents", "documents_fts"}
+    if not required.issubset(tables):
+        missing = ", ".join(sorted(required - tables))
+        raise sqlite3.DatabaseError(f"Backup is not a complete CAMIT index; missing: {missing}")
+
+
 def backup_database(database: Path, destination: Path) -> None:
     """Create a consistent SQLite backup, including committed WAL contents."""
     if not database.is_file():
@@ -22,6 +35,7 @@ def backup_database(database: Path, destination: Path) -> None:
     if database.resolve() == destination.resolve():
         raise ValueError("Backup destination must differ from the active database")
     with sqlite3.connect(database) as source, sqlite3.connect(destination) as target:
+        _validate_camit_database(source)
         source.backup(target)
         result = target.execute("PRAGMA integrity_check").fetchone()
         if not result or result[0] != "ok":
@@ -40,6 +54,7 @@ def restore_database(backup: Path, database: Path) -> None:
         raise ValueError("Backup and destination must be different files")
     database.parent.mkdir(parents=True, exist_ok=True)
     with sqlite3.connect(backup) as source:
+        _validate_camit_database(source)
         result = source.execute("PRAGMA integrity_check").fetchone()
         if not result or result[0] != "ok":
             raise sqlite3.DatabaseError("Backup is corrupt; restore was cancelled")
@@ -50,6 +65,7 @@ def restore_database(backup: Path, database: Path) -> None:
         try:
             with sqlite3.connect(temporary_path) as target:
                 source.backup(target)
+                _validate_camit_database(target)
                 result = target.execute("PRAGMA integrity_check").fetchone()
                 if not result or result[0] != "ok":
                     raise sqlite3.DatabaseError("Restored database failed integrity check")
