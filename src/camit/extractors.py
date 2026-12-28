@@ -145,6 +145,27 @@ def extract_text(path: Path) -> str:
             workbook.close()
         return "\n".join(parts)[:MAX_EXTRACTED_CHARACTERS]
 
+    if suffix == ".pptx":
+        try:
+            from pptx import Presentation
+        except ImportError as exc:
+            raise RuntimeError('PowerPoint support requires: pip install -e ".[text]"') from exc
+        presentation = Presentation(str(path))
+        parts: list[str] = []
+        for slide_number, slide in enumerate(presentation.slides, start=1):
+            parts.append(f"Slide {slide_number}")
+            for shape in slide.shapes:
+                if getattr(shape, "has_text_frame", False):
+                    parts.append(shape.text)
+                if getattr(shape, "has_table", False):
+                    for row in shape.table.rows:
+                        parts.append(" | ".join(cell.text for cell in row.cells))
+                if sum(map(len, parts)) >= MAX_EXTRACTED_CHARACTERS:
+                    break
+            if sum(map(len, parts)) >= MAX_EXTRACTED_CHARACTERS:
+                break
+        return "\n".join(parts)[:MAX_EXTRACTED_CHARACTERS]
+
     if suffix == ".docx":
         try:
             from docx import Document
