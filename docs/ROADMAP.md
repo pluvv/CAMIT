@@ -46,8 +46,8 @@ Progress is reported by verified deliverables, not elapsed time or planned work.
 - [ ] Similar/related file discovery
 - [ ] Multilingual evaluation suite
 - [ ] Multiple model profiles
-- [ ] Export search results
-- [ ] Backup and restore
+- [x] Export search results (CSV/JSON)
+- [x] SQLite backup and validated restore
 - [ ] Index health and repair
 
 ## Milestone 7 — release hardening
