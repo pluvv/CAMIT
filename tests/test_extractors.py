@@ -78,3 +78,26 @@ def test_extracts_powerpoint_text_when_optional_dependency_is_installed(tmp_path
     result = extract_text(path)
     assert "Slide 1" in result
     assert "CAMIT product roadmap" in result
+
+def test_extracts_eml_headers_body_and_attachment_names(tmp_path):
+    message = (
+        "From: sender@example.test\n"
+        "To: recipient@example.test\n"
+        "Subject: CAMIT project update\n"
+        "MIME-Version: 1.0\n"
+        "Content-Type: multipart/mixed; boundary=demo\n\n"
+        "--demo\nContent-Type: text/plain; charset=utf-8\n\n"
+        "The local search prototype is ready.\n"
+        "--demo\nContent-Type: text/plain; name=notes.txt\n"
+        "Content-Disposition: attachment; filename=notes.txt\n\n"
+        "attachment searchable contents\n"
+        "--demo--\n"
+    )
+    path = tmp_path / "message.eml"
+    path.write_text(message, encoding="utf-8")
+
+    result = extract_text(path)
+    assert "CAMIT project update" in result
+    assert "local search prototype" in result
+    assert "notes.txt" in result
+    assert "attachment searchable contents" in result
