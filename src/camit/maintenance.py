@@ -135,7 +135,7 @@ def find_duplicate_content(database: Path) -> list[DuplicateContentGroup]:
     return [
         DuplicateContentGroup(
             content_sha256=str(digest),
-            paths=tuple(str(paths).split("\\n")),
+            paths=tuple(str(paths).split("\n")),
         )
         for digest, paths in rows
     ]
