@@ -101,7 +101,14 @@ def extract_text(path: Path) -> str:
                 tag = ExifTags.TAGS.get(tag_id, str(tag_id))
                 if tag in safe_tags and isinstance(value, (str, int, float)):
                     metadata.append(f"{tag}: {value}")
-            return "\n".join(metadata)
+        try:
+            from camit.ocr import extract_image_text
+            ocr_text = extract_image_text(path)
+        except RuntimeError:
+            ocr_text = ""
+        if ocr_text.strip():
+            metadata.extend(["OCR text:", ocr_text])
+        return "\n".join(metadata)
 
     if suffix == ".pdf":
         try:
