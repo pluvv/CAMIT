@@ -1,0 +1,40 @@
+from camit.extractors import extract_text
+
+
+def test_extracts_utf8_text(tmp_path):
+    path = tmp_path / "notes.txt"
+    path.write_text("CAMIT local search", encoding="utf-8")
+    assert extract_text(path) == "CAMIT local search"
+
+
+def test_extracts_markdown(tmp_path):
+    path = tmp_path / "readme.md"
+    path.write_text("# Heading\nA useful paragraph.", encoding="utf-8")
+    assert "A useful paragraph" in extract_text(path)
+
+
+def test_extracts_html_without_script_or_style(tmp_path):
+    path = tmp_path / "page.html"
+    path.write_text(
+        "<html><style>hidden css</style><body>Hello <b>world</b>"
+        "<script>secret()</script></body></html>",
+        encoding="utf-8",
+    )
+    result = extract_text(path)
+    assert "Hello" in result and "world" in result
+    assert "hidden css" not in result and "secret" not in result
+
+
+def test_extracts_utf16_text(tmp_path):
+    path = tmp_path / "unicode.txt"
+    path.write_text("Zażółć gęślą jaźń", encoding="utf-16")
+    assert "Zażółć" in extract_text(path)
+
+
+def test_rejects_unknown_binary_format(tmp_path):
+    import pytest
+
+    path = tmp_path / "archive.unknown"
+    path.write_bytes(b"\x00\x01\x02")
+    with pytest.raises(ValueError, match="Unsupported text format"):
+        extract_text(path)
