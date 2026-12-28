@@ -1,0 +1,108 @@
+"""Local text extraction adapters.
+
+The core extractor supports text and source formats using only the Python standard
+library. PDF and DOCX support is optional and fails with an actionable message when
+their extra dependencies are not installed.
+"""
+
+from __future__ import annotations
+
+import html
+import json
+from html.parser import HTMLParser
+from pathlib import Path
+
+TEXT_EXTENSIONS = {
+    ".txt", ".md", ".markdown", ".rst", ".csv", ".tsv", ".log",
+    ".py", ".pyi", ".js", ".jsx", ".ts", ".tsx", ".java", ".kt",
+    ".c", ".h", ".cpp", ".hpp", ".cs", ".go", ".rs", ".rb", ".php",
+    ".swift", ".scala", ".sh", ".ps1", ".bat", ".cmd", ".sql",
+    ".yaml", ".yml", ".toml", ".ini", ".cfg", ".conf", ".xml",
+    ".html", ".htm", ".css", ".scss", ".less", ".json", ".ipynb",
+    ".dockerfile", ".gitignore", ".env.example",
+}
+MAX_EXTRACTED_CHARACTERS = 2_000_000
+
+
+class _HTMLTextParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.parts: list[str] = []
+        self._hidden_depth = 0
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag.lower() in {"script", "style", "noscript"}:
+            self._hidden_depth += 1
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag.lower() in {"script", "style", "noscript"} and self._hidden_depth:
+            self._hidden_depth -= 1
+
+    def handle_data(self, data: str) -> None:
+        if not self._hidden_depth:
+            cleaned = data.strip()
+            if cleaned:
+                self.parts.append(cleaned)
+
+
+def _read_text(path: Path) -> str:
+    raw = path.read_bytes()
+    if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+        text = raw.decode("utf-16")
+    elif raw.startswith(b"\xef\xbb\xbf"):
+        text = raw.decode("utf-8-sig")
+    else:
+        text = raw.decode("utf-8", errors="replace")
+    return text[:MAX_EXTRACTED_CHARACTERS]
+
+
+def extract_text(path: Path) -> str:
+    """Extract searchable text from a supported file or raise a clear exception."""
+    suffix = path.suffix.lower()
+    name = path.name.lower()
+
+    if suffix in TEXT_EXTENSIONS or name in {".gitignore", "dockerfile", "makefile"}:
+        text = _read_text(path)
+        if suffix in {".html", ".htm", ".xml"}:
+            parser = _HTMLTextParser()
+            parser.feed(text)
+            return html.unescape("\n".join(parser.parts))[:MAX_EXTRACTED_CHARACTERS]
+        if suffix == ".ipynb":
+            try:
+                notebook = json.loads(text)
+                cells = notebook.get("cells", [])
+                return "\n".join(
+                    "".join(cell.get("source", []))
+                    for cell in cells
+                    if isinstance(cell, dict)
+                )[:MAX_EXTRACTED_CHARACTERS]
+            except (json.JSONDecodeError, AttributeError, TypeError):
+                return text
+        return text
+
+    if suffix == ".pdf":
+        try:
+            from pypdf import PdfReader
+        except ImportError as exc:
+            raise RuntimeError("PDF support requires: pip install -e ".[text]"") from exc
+        reader = PdfReader(str(path))
+        pages: list[str] = []
+        for page in reader.pages:
+            pages.append(page.extract_text() or "")
+            if sum(map(len, pages)) >= MAX_EXTRACTED_CHARACTERS:
+                break
+        return "\n".join(pages)[:MAX_EXTRACTED_CHARACTERS]
+
+    if suffix == ".docx":
+        try:
+            from docx import Document
+        except ImportError as exc:
+            raise RuntimeError("DOCX support requires: pip install -e ".[text]"") from exc
+        document = Document(str(path))
+        parts = [paragraph.text for paragraph in document.paragraphs]
+        for table in document.tables:
+            for row in table.rows:
+                parts.append(" | ".join(cell.text for cell in row.cells))
+        return "\n".join(parts)[:MAX_EXTRACTED_CHARACTERS]
+
+    raise ValueError(f"Unsupported text format: {suffix or '[no extension]'}")
