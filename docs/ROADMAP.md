@@ -43,7 +43,8 @@ Progress is reported by verified deliverables, not elapsed time or planned work.
 - [ ] Configurable frame sampling and visual indexing
 
 ## Milestone 6 — advanced workflows
-- [x] Exact duplicate extracted-text detection\n- [ ] Perceptual/semantic related-file discovery
+- [x] Exact duplicate extracted-text detection
+- [ ] Perceptual/semantic related-file discovery
 - [ ] Multilingual evaluation suite
 - [ ] Multiple model profiles
 - [x] Export search results (CSV/JSON)
