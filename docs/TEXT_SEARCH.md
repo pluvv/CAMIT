@@ -18,7 +18,7 @@ Indexing is incremental: unchanged files already marked indexed are skipped. A c
 
 ## Built-in formats
 
-Plain text, Markdown, reStructuredText, CSV/TSV, logs, common programming languages, shell scripts, SQL, YAML, TOML, INI/config files, HTML, XML, CSS, JSON, and Jupyter notebooks.
+Plain text, Markdown, reStructuredText, CSV/TSV, logs, common programming languages, shell scripts, SQL, YAML, TOML, INI/config files, HTML, XML, CSS, JSON, Jupyter notebooks, and (with the `text` extra) PDF, DOCX, XLSX, and XLSM.
 
 Install the optional `text` extra for PDF and DOCX extraction:
 
