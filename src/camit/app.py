@@ -33,7 +33,7 @@ def main() -> int:
 
     app = QApplication(sys.argv)
     window = QMainWindow()
-    window.setWindowTitle(f"CAMIT — Contextual AI Multimodal Intelligence Technology")
+    window.setWindowTitle("CAMIT — Contextual AI Multimodal Intelligence Technology")
     window.resize(1100, 720)
 
     central = QWidget()
