@@ -60,3 +60,22 @@ def test_excluded_path_is_never_indexed(tmp_path):
 
     assert report.discovered == 0
     assert indexer.search.search("private") == []
+
+def test_indexer_can_optionally_build_semantic_vectors(tmp_path):
+    from camit.embeddings import SemanticSearch
+
+    class FakeProvider:
+        def encode(self, texts):
+            return [[float("concept" in text.lower()), float("other" in text.lower())] for text in texts]
+
+    root = tmp_path / "documents"
+    root.mkdir()
+    file = root / "concept.md"
+    file.write_text("A concept about local retrieval.", encoding="utf-8")
+    semantic = SemanticSearch(tmp_path / "camit.sqlite3", FakeProvider())
+    indexer = TextIndexer(tmp_path / "camit.sqlite3", semantic_search=semantic)
+
+    report = indexer.index_roots([root])
+
+    assert report.indexed == 1
+    assert semantic.search("concept")[0].path == str(file.resolve())
