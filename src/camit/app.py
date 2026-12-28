@@ -8,7 +8,9 @@ import sys
 from pathlib import Path
 
 from camit import __version__
+from camit.catalogue import Catalogue
 from camit.paths import AppPaths
+from camit.search import SearchIndex
 from camit.settings import Settings, load_settings, save_settings
 
 
@@ -49,6 +51,8 @@ def main() -> int:
     configure_logging(paths)
     logger = logging.getLogger(__name__)
     logger.info("Starting CAMIT %s", __version__)
+    Catalogue(paths.database)
+    SearchIndex(paths.database)
 
     class IndexWorker(QThread):
         completed = Signal(object)
