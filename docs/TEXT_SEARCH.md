@@ -37,8 +37,8 @@ PDF extraction uses embedded text. Scanned/image-only PDFs require OCR and are n
 
 ## Current limitations
 
-- Search is lexical, not semantic. It matches terms, not conceptual similarity.
+- The desktop UI currently uses lexical search. An optional local semantic embedding engine is now available to developers through the API; it requires a locally installed SentenceTransformers model and is not yet exposed in the desktop UI.
 - Pause/resume and crash-safe job checkpoints are not yet implemented.
 - Removed or renamed source files can leave stale entries until index maintenance is added.
-- PDF/DOCX are optional; OCR, images, audio, video, email, and multilingual embedding search are not implemented.
+- PDF/DOCX are optional; OCR, images, audio, video, email, and multilingual evaluation are not implemented. The semantic backend is a prototype and needs target-hardware benchmarking.
 - Search result ranking is SQLite BM25, not a learned reranker.
