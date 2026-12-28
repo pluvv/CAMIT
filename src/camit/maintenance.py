@@ -88,3 +88,35 @@ def export_search_results(
         )
         writer.writeheader()
         writer.writerows(rows)
+
+
+@dataclass(frozen=True, slots=True)
+class DuplicateContentGroup:
+    """Files with identical extracted text content."""
+
+    content_sha256: str
+    paths: tuple[str, ...]
+
+
+def find_duplicate_content(database: Path) -> list[DuplicateContentGroup]:
+    """Find exact duplicate extracted text; this is not perceptual similarity."""
+    if not database.is_file():
+        return []
+    with sqlite3.connect(database) as connection:
+        rows = connection.execute(
+            """
+            SELECT content_sha256, GROUP_CONCAT(path, char(10)) AS paths
+            FROM files
+            WHERE content_sha256 IS NOT NULL AND status = 'indexed'
+            GROUP BY content_sha256
+            HAVING COUNT(*) > 1
+            ORDER BY COUNT(*) DESC
+            """
+        ).fetchall()
+    return [
+        DuplicateContentGroup(
+            content_sha256=str(digest),
+            paths=tuple(str(paths).split("\\n")),
+        )
+        for digest, paths in rows
+    ]
