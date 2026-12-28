@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 import threading
 import time
 from collections.abc import Callable, Sequence
@@ -43,7 +44,7 @@ class PollingFileWatcher:
         for root in self.roots:
             if not root.is_dir():
                 continue
-            for directory, names, filenames in __import__("os").walk(
+            for directory, names, filenames in os.walk(
                 root, followlinks=False
             ):
                 base = Path(directory)
@@ -86,7 +87,9 @@ class PollingFileWatcher:
         if self._thread is not None and self._thread.is_alive():
             return
         self._stop.clear()
-        self.scan_once()
+        # Establish a baseline after the CLI's initial index; don't replay every
+        # existing file as a "change" when the watcher starts.
+        self._snapshot = self._scan()
 
         def run() -> None:
             while not self._stop.wait(self.interval_seconds):
