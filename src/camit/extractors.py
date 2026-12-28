@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import html
 import json
+from email import policy
+from email.parser import BytesParser
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -19,7 +21,7 @@ TEXT_EXTENSIONS = {
     ".swift", ".scala", ".sh", ".ps1", ".bat", ".cmd", ".sql",
     ".yaml", ".yml", ".toml", ".ini", ".cfg", ".conf", ".xml",
     ".html", ".htm", ".css", ".scss", ".less", ".json", ".ipynb",
-    ".dockerfile", ".gitignore", ".env.example",
+    ".dockerfile", ".gitignore", ".env.example", ".eml",
 }
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff", ".gif"}
 
@@ -81,6 +83,35 @@ def extract_text(path: Path) -> str:
             except (json.JSONDecodeError, AttributeError, TypeError):
                 return text
         return text
+
+    if suffix == ".eml":
+        message = BytesParser(policy=policy.default).parsebytes(path.read_bytes())
+        parts = [
+            f"Subject: {message.get('subject', '')}",
+            f"From: {message.get('from', '')}",
+            f"To: {message.get('to', '')}",
+            f"Date: {message.get('date', '')}",
+        ]
+        if message.is_multipart():
+            body_parts = message.walk()
+        else:
+            body_parts = [message]
+        for part in body_parts:
+            if part.get_content_disposition() == "attachment":
+                filename = part.get_filename()
+                if filename:
+                    parts.append(f"Attachment: {filename}")
+                if part.get_content_maintype() == "text":
+                    try:
+                        parts.append(str(part.get_content()))
+                    except (LookupError, UnicodeError):
+                        pass
+            elif part.get_content_type() == "text/plain":
+                try:
+                    parts.append(str(part.get_content()))
+                except (LookupError, UnicodeError):
+                    pass
+        return "\n".join(parts)[:MAX_EXTRACTED_CHARACTERS]
 
     if suffix in IMAGE_EXTENSIONS:
         try:
