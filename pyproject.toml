@@ -37,6 +37,7 @@ media = [
 
 [project.scripts]
 camit = "camit.app:main"
+camit-cli = "camit.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
