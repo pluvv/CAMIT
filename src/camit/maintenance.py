@@ -65,12 +65,15 @@ def restore_database(backup: Path, database: Path) -> None:
         ) as temporary:
             temporary_path = Path(temporary.name)
         try:
-            with sqlite3.connect(temporary_path) as target:
+            target = sqlite3.connect(temporary_path)
+            try:
                 source.backup(target)
                 _validate_camit_database(target)
                 result = target.execute("PRAGMA integrity_check").fetchone()
                 if not result or result[0] != "ok":
                     raise sqlite3.DatabaseError("Restored database failed integrity check")
+            finally:
+                target.close()
             os.replace(temporary_path, database)
         finally:
             temporary_path.unlink(missing_ok=True)
