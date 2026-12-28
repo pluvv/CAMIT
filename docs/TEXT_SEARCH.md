@@ -11,6 +11,8 @@ CAMIT's desktop app supports this first end-to-end workflow:
 5. Supported text is extracted locally and stored in CAMIT's SQLite database.
 6. Search uses SQLite FTS5 and returns matching file paths with text snippets.
 7. Double-click a result to open the original file with the operating system's default application.
+8. Export the current results to CSV or JSON.
+9. Use the Index menu to create a consistent SQLite backup or restore a validated backup.
 
 Indexing is incremental: unchanged files already marked indexed are skipped. A changed file is returned to pending state and re-extracted.
 
@@ -40,5 +42,6 @@ PDF extraction uses embedded text. Scanned/image-only PDFs require OCR and are n
 - The desktop UI currently uses lexical search. An optional local semantic embedding engine is now available to developers through the API; it requires a locally installed SentenceTransformers model and is not yet exposed in the desktop UI.
 - Pause/resume and crash-safe job checkpoints are not yet implemented.
 - Removed or renamed source files can leave stale entries until index maintenance is added.
+- Backup/restore operates on the SQLite catalogue and search database; settings are stored separately in the CAMIT application-data directory.
 - PDF/DOCX are optional; OCR, images, audio, video, email, and multilingual evaluation are not implemented. The semantic backend is a prototype and needs target-hardware benchmarking.
 - Search result ranking is SQLite BM25, not a learned reranker.
