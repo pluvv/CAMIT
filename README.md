@@ -23,19 +23,19 @@ Implemented text formats include common plain-text, Markdown, HTML/XML, JSON, no
 - Clear privacy controls, exclusions, and index deletion.
 - Observable progress, diagnostics, and reproducible tests.
 
-## Planned capabilities
+## Remaining planned capabilities
 
-1. File discovery, metadata cataloguing, incremental indexing, and file watching.
-2. Text extraction and semantic search for common documents and source code.
+1. File watching, pause/resume, durable job checkpoints, and crash recovery.
+2. Desktop integration of local semantic search and hybrid lexical/vector ranking.
 3. OCR for scanned documents and image text.
 4. Image embeddings and natural-language image retrieval.
 5. Audio transcription and semantic transcript search.
 6. Video transcript search and sampled-frame visual indexing.
-7. Multilingual embeddings and configurable model backends.
-8. Similarity/related-file discovery, advanced filters, and result export.
-9. Backup/restore, index health checks, and resource controls.
+7. Multilingual evaluation and configurable model backends.
+8. Email/attachment indexing, advanced filters, and perceptual related-file discovery.
+9. Installer, index health/repair, and target-hardware resource benchmarks.
 
-Capabilities are planned, not yet implemented. Feature parity will be measured against documented, independently verified behaviour—not assumed from a feature list.
+These are not implemented yet. Feature parity will be measured against documented, independently verified behaviour—not assumed from a feature list.
 
 ## Development
 
