@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Local-first multimodal semantic file discovery for Windows"
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "MIT" }
+license = "MIT"
 authors = [{ name = "CAMIT Contributors" }]
 dependencies = [
   "PySide6>=6.7,<7",
