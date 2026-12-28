@@ -38,3 +38,19 @@ def test_rejects_unknown_binary_format(tmp_path):
     path.write_bytes(b"\x00\x01\x02")
     with pytest.raises(ValueError, match="Unsupported text format"):
         extract_text(path)
+
+def test_extracts_xlsx_workbook_when_optional_dependency_is_installed(tmp_path):
+    openpyxl = __import__("pytest").importorskip("openpyxl")
+    workbook = openpyxl.Workbook()
+    sheet = workbook.active
+    sheet.title = "Project"
+    sheet.append(["Feature", "Status"])
+    sheet.append(["Semantic search", "Planned"])
+    path = tmp_path / "features.xlsx"
+    workbook.save(path)
+    workbook.close()
+
+    result = extract_text(path)
+    assert "Project" in result
+    assert "Semantic search" in result
+    assert "Planned" in result
