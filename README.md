@@ -8,34 +8,32 @@ CAMIT is an independent, local-first Windows desktop application for semantic di
 
 ## Project status
 
-**Early alpha — local text indexing and full-text search are implemented.** The Windows desktop shell can add folders, index supported local text files, and search their contents. An optional local semantic-vector engine is available as a developer API, but it is not yet wired into desktop search. Image, OCR, audio, video, and email search remain planned.
+**Early alpha — local text search is usable, with additional media prototypes available through the CLI/API.** The Windows desktop shell can add folders, index supported local documents, filter search by file extension/path, open results, export matches, and back up/restore the SQLite index.
 
-Implemented text formats include common plain-text, Markdown, HTML/XML, JSON, notebook, and source-code files. PDF, DOCX, XLSX, and XLSM extraction are optional through the `text` extra. Unsupported formats are recorded as extraction errors rather than silently indexed.
+Implemented formats include plain text, Markdown, HTML/XML, JSON/notebooks, source code, exported EML messages and text attachments. PDF, DOCX, XLSX, XLSM, and PPTX extraction are available through the optional `text` extra. Image metadata indexing is available through `media`; optional local Tesseract OCR, local CLIP image/video retrieval, and local faster-whisper transcription are available through separate extras and CLI/API prototypes. A polling watcher is available through the CLI. Semantic and media workflows are not yet integrated into the desktop UI, and no real-model accuracy or performance claims are made.
 
 ## Design goals
 
 - Local-first indexing and search; no cloud account required for core workflows.
 - Windows desktop application with a responsive, keyboard-friendly interface.
-- Incremental indexing with recoverable jobs and explicit pause/resume.
+- Incremental indexing with unchanged-file skipping; crash recovery and pause/resume remain planned.
 - Pluggable extractors and embedding backends.
 - SQLite metadata and a replaceable vector-index layer.
 - Resource-aware model scheduling for systems with limited RAM and VRAM.
-- Clear privacy controls, exclusions, and index deletion.
+- Read-only source-file handling, local exclusions, and documented index privacy boundaries.
 - Observable progress, diagnostics, and reproducible tests.
 
-## Remaining planned capabilities
+## Remaining work
 
-1. File watching, pause/resume, durable job checkpoints, and crash recovery.
-2. Desktop integration of local semantic search and hybrid lexical/vector ranking.
-3. OCR for scanned documents and image text.
-4. Image embeddings and natural-language image retrieval.
-5. Audio transcription and semantic transcript search.
-6. Video transcript search and sampled-frame visual indexing.
-7. Multilingual evaluation and configurable model backends.
-8. Email/attachment indexing, advanced filters, and perceptual related-file discovery.
-9. Installer, index health/repair, and target-hardware resource benchmarks.
+1. Integrate semantic, image, audio, and video search into the desktop UI.
+2. Add pause/resume, durable job checkpoints, crash recovery, and deletion reconciliation.
+3. Add live mailbox synchronisation and broader email attachment extraction.
+4. Add multilingual evaluation, model management, and hybrid retrieval/reranking.
+5. Add thumbnail cache, visual result previews, and timestamp-aware video playback.
+6. Add installer, index health/repair, accessibility, and resource benchmarks.
+7. Verify feature parity against independently documented LumiFind requirements.
 
-These are not implemented yet. Feature parity will be measured against documented, independently verified behaviour—not assumed from a feature list.
+The media/semantic APIs are prototypes, not a finished Pro-equivalent product.
 
 ## Development
 
