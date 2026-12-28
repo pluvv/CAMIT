@@ -24,7 +24,7 @@ Progress is reported by verified deliverables, not elapsed time or planned work.
 - [ ] File watcher
 
 ## Milestone 3 — text search
-- [x] TXT, Markdown, HTML/XML, JSON/notebooks, and source-code extraction; PDF/DOCX via optional extras
+- [x] TXT, Markdown, HTML/XML, JSON/notebooks, source-code, PDF/DOCX, and XLSX/XLSM extraction (optional extras for office formats)
 - [x] SQLite FTS5 full-text search and snippets
 - [x] Embedding provider interface and optional local-only SentenceTransformers adapter
 - [x] Local semantic vector storage and cosine retrieval prototype (desktop integration/benchmarking remains open)
