@@ -36,6 +36,10 @@ semantic = [
 media = [
   "Pillow>=10.3,<13",
 ]
+ocr = [
+  "Pillow>=10.3,<13",
+  "pytesseract>=0.3.10,<1",
+]
 
 [project.scripts]
 camit = "camit.app:main"
