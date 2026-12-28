@@ -66,7 +66,10 @@ def test_indexer_can_optionally_build_semantic_vectors(tmp_path):
 
     class FakeProvider:
         def encode(self, texts):
-            return [[float("concept" in text.lower()), float("other" in text.lower())] for text in texts]
+            return [
+                [float("concept" in text.lower()), float("other" in text.lower())]
+                for text in texts
+            ]
 
     root = tmp_path / "documents"
     root.mkdir()
