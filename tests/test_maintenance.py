@@ -1,5 +1,5 @@
 import json
-import sqlite3
+import sqlite3\nfrom pathlib import Path
 
 import pytest
 
@@ -57,3 +57,21 @@ def test_export_results_to_json_and_csv(tmp_path):
 def test_export_rejects_unknown_format(tmp_path):
     with pytest.raises(ValueError, match="CSV or JSON"):
         export_search_results([], tmp_path / "results.xml")
+
+def test_find_duplicate_extracted_content(tmp_path):
+    from camit.indexer import TextIndexer
+    from camit.maintenance import find_duplicate_content
+
+    root = tmp_path / "docs"
+    root.mkdir()
+    (root / "first.txt").write_text("same searchable content", encoding="utf-8")
+    (root / "second.md").write_text("same searchable content", encoding="utf-8")
+    (root / "different.txt").write_text("different", encoding="utf-8")
+    database = tmp_path / "camit.sqlite3"
+
+    TextIndexer(database).index_roots([root])
+    groups = find_duplicate_content(database)
+
+    assert len(groups) == 1
+    assert len(groups[0].paths) == 2
+    assert {Path(path).name for path in groups[0].paths} == {"first.txt", "second.md"}
