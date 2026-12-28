@@ -115,9 +115,16 @@ def main() -> int:
     search_row = QHBoxLayout()
     query_input = QLineEdit()
     query_input.setPlaceholderText("Search the contents of your indexed files…")
+    extension_input = QLineEdit()
+    extension_input.setPlaceholderText("Type (e.g. pdf)")
+    extension_input.setMaximumWidth(150)
+    path_input = QLineEdit()
+    path_input.setPlaceholderText("Folder/path contains…")
     search_button = QPushButton("Search")
     export_button = QPushButton("Export results")
     search_row.addWidget(query_input, 1)
+    search_row.addWidget(extension_input)
+    search_row.addWidget(path_input, 1)
     search_row.addWidget(search_button)
     search_row.addWidget(export_button)
     layout.addLayout(search_row)
@@ -170,7 +177,11 @@ def main() -> int:
         try:
             from camit.search import SearchIndex
 
-            matches = SearchIndex(paths.database).search(query)
+            matches = SearchIndex(paths.database).search(
+                query,
+                extension=extension_input.text().strip() or None,
+                path_contains=path_input.text().strip() or None,
+            )
         except Exception as exc:
             logger.exception("Search failed")
             QMessageBox.critical(window, "Search failed", str(exc))
