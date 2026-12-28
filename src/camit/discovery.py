@@ -7,6 +7,12 @@ from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+DEFAULT_EXCLUDED_DIRECTORIES = {
+    ".git", ".hg", ".svn", ".venv", "venv", "env", "node_modules",
+    "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache",
+    ".next", ".nuxt", "dist", "build",
+}
+
 
 @dataclass(frozen=True, slots=True)
 class DiscoveredFile:
@@ -42,7 +48,8 @@ def discover_files(
         directories[:] = [
             name
             for name in directories
-            if not (current_path / name).is_symlink()
+            if name not in DEFAULT_EXCLUDED_DIRECTORIES
+            and not (current_path / name).is_symlink()
             and not any(
                 _is_within((current_path / name).resolve(strict=False), excluded)
                 for excluded in exclusions
