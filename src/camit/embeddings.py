@@ -48,7 +48,7 @@ class LocalSentenceTransformer:
                 from sentence_transformers import SentenceTransformer
             except ImportError as exc:
                 raise RuntimeError(
-                    "Local semantic search requires: pip install -e ".[semantic]""
+                    'Local semantic search requires: pip install -e ".[semantic]"'
                 ) from exc
             self._model = SentenceTransformer(
                 str(self.model_directory),
