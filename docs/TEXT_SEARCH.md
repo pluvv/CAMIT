@@ -1,0 +1,44 @@
+# Text indexing and search
+
+## Current behaviour
+
+CAMIT's desktop app supports this first end-to-end workflow:
+
+1. Add one or more folders in the application.
+2. Start indexing. The worker runs off the UI thread.
+3. CAMIT discovers regular files without following file or directory symlinks.
+4. It skips common generated/dependency directories (for example `.git`, `.venv`, `node_modules`, and `__pycache__`).
+5. Supported text is extracted locally and stored in CAMIT's SQLite database.
+6. Search uses SQLite FTS5 and returns matching file paths with text snippets.
+7. Double-click a result to open the original file with the operating system's default application.
+
+Indexing is incremental: unchanged files already marked indexed are skipped. A changed file is returned to pending state and re-extracted.
+
+## Built-in formats
+
+Plain text, Markdown, reStructuredText, CSV/TSV, logs, common programming languages, shell scripts, SQL, YAML, TOML, INI/config files, HTML, XML, CSS, JSON, and Jupyter notebooks.
+
+Install the optional `text` extra for PDF and DOCX extraction:
+
+```powershell
+pip install -e ".[text]"
+```
+
+PDF extraction uses embedded text. Scanned/image-only PDFs require OCR and are not yet supported. Password-protected or malformed files may fail extraction and are reported in the catalogue.
+
+## Storage and privacy
+
+- Source files are read, not modified.
+- Extracted text and file metadata are stored in the local CAMIT database under the OS application-data directory.
+- The index is not encrypted in this alpha. Protect the Windows account and disk accordingly.
+- Do not index sensitive folders unless you intend to store their extracted contents locally.
+- No content is sent to a remote service by this indexing/search implementation.
+- The current UI persists folder roots. Fine-grained exclusions are available through the indexing API; a dedicated exclusions UI is still planned.
+
+## Current limitations
+
+- Search is lexical, not semantic. It matches terms, not conceptual similarity.
+- Pause/resume and crash-safe job checkpoints are not yet implemented.
+- Removed or renamed source files can leave stale entries until index maintenance is added.
+- PDF/DOCX are optional; OCR, images, audio, video, email, and multilingual embedding search are not implemented.
+- Search result ranking is SQLite BM25, not a learned reranker.
