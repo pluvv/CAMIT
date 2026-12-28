@@ -1,9 +1,11 @@
 import json
-import sqlite3\nfrom pathlib import Path
+import sqlite3
+from pathlib import Path
 
 import pytest
 
-from camit.catalogue import Catalogue\nfrom camit.maintenance import backup_database, export_search_results, restore_database
+from camit.catalogue import Catalogue
+from camit.maintenance import backup_database, export_search_results, restore_database
 from camit.search import SearchIndex, SearchResult
 
 
