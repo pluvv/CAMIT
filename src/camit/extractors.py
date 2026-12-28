@@ -19,7 +19,7 @@ TEXT_EXTENSIONS = {
     ".swift", ".scala", ".sh", ".ps1", ".bat", ".cmd", ".sql",
     ".yaml", ".yml", ".toml", ".ini", ".cfg", ".conf", ".xml",
     ".html", ".htm", ".css", ".scss", ".less", ".json", ".ipynb",
-    ".xlsx", ".xlsm", ".dockerfile", ".gitignore", ".env.example",
+    ".dockerfile", ".gitignore", ".env.example",
 }
 MAX_EXTRACTED_CHARACTERS = 2_000_000
 
