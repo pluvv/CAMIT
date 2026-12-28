@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import sqlite3
 import sys
 from pathlib import Path
 
@@ -215,7 +216,7 @@ def main() -> int:
 
             backup_database(paths.database, Path(destination))
             status.setText("Index backup completed.")
-        except (OSError, ValueError, RuntimeError) as exc:
+        except (OSError, ValueError, RuntimeError, sqlite3.Error) as exc:
             QMessageBox.critical(window, "Backup failed", str(exc))
 
     def restore_index() -> None:
@@ -227,7 +228,7 @@ def main() -> int:
         answer = QMessageBox.question(
             window,
             "Replace local index?",
-            "This replaces CAMIT's current local index and settings database. "
+            "This replaces CAMIT's current catalogue and search index. "
             "The application should not be indexing during restore. Continue?",
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             QMessageBox.StandardButton.No,
