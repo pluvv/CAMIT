@@ -70,6 +70,28 @@ def build_parser() -> argparse.ArgumentParser:
     transcribe.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
     transcribe.add_argument("--language")
 
+    image = subparsers.add_parser("index-image", help="Index one image with a local CLIP model")
+    image.add_argument("image", type=Path)
+    image.add_argument("--model", required=True, type=Path)
+    image.add_argument("--database")
+    image.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
+
+    video = subparsers.add_parser("index-video", help="Sample and index video frames with local CLIP")
+    video.add_argument("video", type=Path)
+    video.add_argument("--model", required=True, type=Path)
+    video.add_argument("--database")
+    video.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
+    video.add_argument("--interval", type=float, default=10.0)
+
+    media_search = subparsers.add_parser(
+        "search-media", help="Search indexed images and video frames with local CLIP"
+    )
+    media_search.add_argument("query")
+    media_search.add_argument("--model", required=True, type=Path)
+    media_search.add_argument("--database")
+    media_search.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
+    media_search.add_argument("--limit", type=int, default=20)
+
     return parser
 
 
@@ -135,6 +157,33 @@ def main(argv: Sequence[str] | None = None) -> int:
             for path in group.paths:
                 print(f"  {path}")
         print(f"{len(groups)} duplicate group(s)")
+        return 0
+
+    if args.command == "index-image":
+        from camit.image_search import LocalCLIPSearch
+
+        search = LocalCLIPSearch(database, args.model, device=args.device)
+        search.index_image(args.image)
+        print(f"Image indexed: {args.image.resolve()}")
+        return 0
+
+    if args.command == "index-video":
+        from camit.video import LocalVideoFrameSearch
+
+        search = LocalVideoFrameSearch(database, args.model, device=args.device)
+        count = search.index_video(args.video, interval_seconds=args.interval)
+        print(f"Indexed {count} video frame(s): {args.video.resolve()}")
+        return 0
+
+    if args.command == "search-media":
+        from camit.image_search import LocalCLIPSearch
+
+        results = LocalCLIPSearch(database, args.model, device=args.device).search(
+            args.query, limit=args.limit
+        )
+        for result in results:
+            print(f"{result.score:.4f}  {result.path}\n  {result.chunk}")
+        print(f"{len(results)} result(s)")
         return 0
 
     if args.command == "transcribe":
