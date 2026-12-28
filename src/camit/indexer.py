@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import hashlib
 import logging
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from collections.abc import Sequence
 
 from camit.catalogue import Catalogue
 from camit.discovery import discover_files
@@ -66,6 +66,7 @@ class TextIndexer:
                     self.catalogue.mark_indexed(path, digest)
                     indexed += 1
                 except ValueError as exc:
+                    self.search.remove(path)
                     self.catalogue.mark_error(path, str(exc))
                     skipped += 1
                 except (OSError, RuntimeError, UnicodeError) as exc:
