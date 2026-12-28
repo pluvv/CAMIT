@@ -3,13 +3,14 @@ import sqlite3\nfrom pathlib import Path
 
 import pytest
 
-from camit.maintenance import backup_database, export_search_results, restore_database
+from camit.catalogue import Catalogue\nfrom camit.maintenance import backup_database, export_search_results, restore_database
 from camit.search import SearchIndex, SearchResult
 
 
 def test_backup_and_restore_round_trip(tmp_path):
     database = tmp_path / "source.sqlite3"
     index = SearchIndex(database)
+    Catalogue(database)
     index.upsert("alpha.txt", "alpha.txt", "backup restore content")
     backup = tmp_path / "backups" / "camit-backup.sqlite3"
     backup_database(database, backup)
