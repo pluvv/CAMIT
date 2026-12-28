@@ -44,7 +44,7 @@ def main() -> int:
             QWidget,
         )
     except ImportError:
-        print("CAMIT desktop dependencies are missing. Install with: pip install -e .")
+        print('CAMIT desktop dependencies are missing. Install with: pip install -e ".[desktop]"')
         return 2
 
     paths = AppPaths.default()
