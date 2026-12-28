@@ -84,7 +84,7 @@ def extract_text(path: Path) -> str:
         try:
             from pypdf import PdfReader
         except ImportError as exc:
-            raise RuntimeError("PDF support requires: pip install -e ".[text]"") from exc
+            raise RuntimeError('PDF support requires: pip install -e ".[text]"') from exc
         reader = PdfReader(str(path))
         pages: list[str] = []
         for page in reader.pages:
@@ -97,7 +97,7 @@ def extract_text(path: Path) -> str:
         try:
             from docx import Document
         except ImportError as exc:
-            raise RuntimeError("DOCX support requires: pip install -e ".[text]"") from exc
+            raise RuntimeError('DOCX support requires: pip install -e ".[text]"') from exc
         document = Document(str(path))
         parts = [paragraph.text for paragraph in document.paragraphs]
         for table in document.tables:
