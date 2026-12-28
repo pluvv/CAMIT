@@ -65,3 +65,16 @@ def test_extracts_image_metadata_when_pillow_is_installed(tmp_path):
     assert "sample.png" in result
     assert "Dimensions: 32 x 24" in result
     assert "Format: PNG" in result
+
+def test_extracts_powerpoint_text_when_optional_dependency_is_installed(tmp_path):
+    pptx = __import__("pytest").importorskip("pptx")
+    presentation = pptx.Presentation()
+    slide = presentation.slides.add_slide(presentation.slide_layouts[5])
+    shape = slide.shapes.add_textbox(0, 0, 4000000, 500000)
+    shape.text = "CAMIT product roadmap"
+    path = tmp_path / "roadmap.pptx"
+    presentation.save(path)
+
+    result = extract_text(path)
+    assert "Slide 1" in result
+    assert "CAMIT product roadmap" in result
