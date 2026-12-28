@@ -19,7 +19,7 @@ TEXT_EXTENSIONS = {
     ".swift", ".scala", ".sh", ".ps1", ".bat", ".cmd", ".sql",
     ".yaml", ".yml", ".toml", ".ini", ".cfg", ".conf", ".xml",
     ".html", ".htm", ".css", ".scss", ".less", ".json", ".ipynb",
-    ".dockerfile", ".gitignore", ".env.example",
+    ".xlsx", ".xlsm", ".dockerfile", ".gitignore", ".env.example",
 }
 MAX_EXTRACTED_CHARACTERS = 2_000_000
 
@@ -92,6 +92,28 @@ def extract_text(path: Path) -> str:
             if sum(map(len, pages)) >= MAX_EXTRACTED_CHARACTERS:
                 break
         return "\n".join(pages)[:MAX_EXTRACTED_CHARACTERS]
+
+    if suffix in {".xlsx", ".xlsm"}:
+        try:
+            from openpyxl import load_workbook
+        except ImportError as exc:
+            raise RuntimeError('Spreadsheet support requires: pip install -e ".[text]"') from exc
+        workbook = load_workbook(path, read_only=True, data_only=True)
+        parts: list[str] = []
+        try:
+            for sheet in workbook.worksheets:
+                parts.append(sheet.title)
+                for row in sheet.iter_rows(values_only=True):
+                    values = [str(value) for value in row if value is not None]
+                    if values:
+                        parts.append(" | ".join(values))
+                    if sum(map(len, parts)) >= MAX_EXTRACTED_CHARACTERS:
+                        break
+                if sum(map(len, parts)) >= MAX_EXTRACTED_CHARACTERS:
+                    break
+        finally:
+            workbook.close()
+        return "\\n".join(parts)[:MAX_EXTRACTED_CHARACTERS]
 
     if suffix == ".docx":
         try:
