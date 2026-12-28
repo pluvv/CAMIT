@@ -42,3 +42,21 @@ Search can be narrowed by file extension or a path fragment:
 ```powershell
 camit-cli search "architecture" --extension md --path-contains Projects
 ```
+
+Index a single image or sample video frames with a local CLIP model already stored on disk:
+
+```powershell
+camit-cli index-image ".\photos\sample.jpg" --model ".\models\clip"
+camit-cli index-video ".\recordings\demo.mp4" --model ".\models\clip" --interval 8
+camit-cli search-media "a person standing beside a car" --model ".\models\clip"
+```
+
+Transcribe audio with a local faster-whisper model directory:
+
+```powershell
+pip install -e ".[audio]"
+camit-cli transcribe ".\recordings\meeting.wav" --model ".\models\whisper" --language en
+camit-cli search "project deadline"
+```
+
+The image/video commands require optional media dependencies and a compatible local CLIP model. Audio transcription requires the optional `audio` extra and a compatible local Whisper model. CAMIT does not download model weights in these workflows.
