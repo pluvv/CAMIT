@@ -36,6 +36,8 @@ def build_parser() -> argparse.ArgumentParser:
     search.add_argument("query")
     search.add_argument("--database")
     search.add_argument("--limit", type=int, default=20)
+    search.add_argument("--extension", help="Restrict results to a file extension")
+    search.add_argument("--path-contains", help="Restrict results to paths containing text")
 
     status = subparsers.add_parser("status", help="Show catalogue and search-index counts")
     status.add_argument("--database")
@@ -80,7 +82,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1 if report.errors else 0
 
     if args.command == "search":
-        matches = SearchIndex(database).search(args.query, limit=args.limit)
+        matches = SearchIndex(database).search(
+            args.query,
+            limit=args.limit,
+            extension=args.extension,
+            path_contains=args.path_contains,
+        )
         for result in matches:
             print(f"{result.title}\n{result.path}\n{result.snippet}\n")
         print(f"{len(matches)} result(s)")
