@@ -88,7 +88,7 @@ def export_search_results(
     """Export search results to CSV or JSON based on explicit format or suffix."""
     selected_format = (format or destination.suffix.lstrip(".")).lower()
     if selected_format not in {"csv", "json"}:
-        raise ValueError("Export format must be csv or json")
+        raise ValueError("Export format must be CSV or JSON")
     destination.parent.mkdir(parents=True, exist_ok=True)
     rows = [
         {
