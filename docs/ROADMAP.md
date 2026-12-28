@@ -6,26 +6,26 @@ Progress is reported by verified deliverables, not elapsed time or planned work.
 - [x] Repository initialized
 - [x] Project metadata and development tooling configured
 - [x] Architecture and privacy boundaries documented
-- [ ] CI workflow and baseline tests
+- [x] CI workflow and baseline tests (Windows, Python 3.11–3.13)
 
 ## Milestone 1 — application skeleton
-- [ ] Launchable PySide6 desktop shell
-- [ ] Typed configuration and application-data paths
-- [ ] Structured logging and diagnostics
-- [ ] Settings and excluded-path management
+- [x] Launchable PySide6 desktop shell
+- [x] Typed configuration and application-data paths
+- [x] File logging and basic diagnostics
+- [x] Persistent indexed-folder settings
 - [ ] Smoke tests on Windows
 
 ## Milestone 2 — reliable file catalogue
-- [ ] File discovery with include/exclude rules
-- [ ] SQLite schema and migrations
-- [ ] File fingerprinting and change detection
-- [ ] Incremental, resumable indexing jobs
+- [x] File discovery with explicit exclusions and generated-directory defaults
+- [x] Initial SQLite catalogue schema
+- [x] Size/mtime change detection and content hashes
+- [x] Incremental skip-unchanged indexing (pause/resume/checkpoint recovery remains open)
 - [ ] Pause/resume/cancel and crash recovery
 - [ ] File watcher
 
 ## Milestone 3 — text search
-- [ ] TXT, Markdown, PDF, DOCX, and source-code extraction
-- [ ] Lexical search and result snippets
+- [x] TXT, Markdown, HTML/XML, JSON/notebooks, and source-code extraction; PDF/DOCX via optional extras
+- [x] SQLite FTS5 full-text search and snippets
 - [ ] Embedding provider interface
 - [ ] Local semantic embeddings
 - [ ] Hybrid retrieval and filters
