@@ -8,7 +8,9 @@ CAMIT is an independent, local-first Windows desktop application for semantic di
 
 ## Project status
 
-**Milestone 0 — foundation.** The repository and architecture are being established. No feature should be considered complete until it has an implementation, automated tests, and a documented manual verification path.
+**Early alpha — local text indexing and full-text search are implemented.** The Windows desktop shell can add folders, index supported local text files, and search their contents. Semantic and multimodal capabilities remain planned and are not yet available.
+
+Implemented text formats include common plain-text, Markdown, HTML/XML, JSON, notebook, and source-code files. PDF and DOCX extraction are optional through the `text` extra. Unsupported formats are recorded as extraction errors rather than silently indexed.
 
 ## Design goals
 
@@ -49,8 +51,8 @@ Create an environment and install the development dependencies:
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-pip install -e ".[dev]"
+pip install -e ".[dev,text]"
 pytest
 ```
 
-See [the architecture](docs/ARCHITECTURE.md), [the roadmap](docs/ROADMAP.md), and [the development guide](CONTRIBUTING.md).
+See [the text indexing guide](docs/TEXT_SEARCH.md), [the architecture](docs/ARCHITECTURE.md), [the roadmap](docs/ROADMAP.md), and [the development guide](CONTRIBUTING.md).
